@@ -8,13 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_chat_bubble/chat_bubble.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:hive/hive.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_endpoints.dart';
 import '../../../core/utils/AiRippleManager.dart';
+import '../../../core/widgets/assistant/assistant_ui_view.dart';
 import '../../../core/widgets/circleImage/circle_image.dart';
 import '../../../core/widgets/customer_photo.dart';
 import '../../../core/widgets/icons/arrow_back_icon.dart';
@@ -31,7 +30,6 @@ import '../../widgets/chat/voice_message_bubble.dart';
 import '../../../logic/chat/chat_cubit.dart';
 import '../../../logic/chat/chat_state.dart';
 import '../../widgets/login/login.dart';
-import '../product/products_screen.dart';
 import '../profile/profile_screen.dart';
 
 class SmartChatScreen extends StatefulWidget {
@@ -113,9 +111,6 @@ class _SmartChatScreenState extends State<SmartChatScreen> with WidgetsBindingOb
   }
   @override
   Widget build(BuildContext context) {
-    bool isDesktop = MediaQuery.of(context).size.width > 900;
-    bool isIpad = MediaQuery.of(context).size.width < 900 && MediaQuery.of(context).size.width > 450;
-    int itemCount = isDesktop ? 4 : isIpad ? 3 : 2;
 
     return MultiBlocProvider(
       providers: [
@@ -256,9 +251,8 @@ class _SmartChatScreenState extends State<SmartChatScreen> with WidgetsBindingOb
                                             ),
                                           ),
 
-                                        if (message.text != null &&
-                                            message.text!.trim().isNotEmpty &&
-                                            (!message.isVoice || (message.similarProducts?.isNotEmpty ?? false)))
+                                        if (((message.text?.trim().isNotEmpty ?? false) && !message.isVoice) ||
+                                            message.ui.isNotEmpty)
                                           Container(
                                             constraints: BoxConstraints(
                                               maxWidth: message.imagePath != null ? 220 : 904,
@@ -270,7 +264,7 @@ class _SmartChatScreenState extends State<SmartChatScreen> with WidgetsBindingOb
                                                     ? CrossAxisAlignment.end
                                                     : CrossAxisAlignment.start,
                                                 children: [
-                                                  if (!message.isVoice)
+                                                  if (!message.isVoice && (message.text?.trim().isNotEmpty ?? false))
                                                   Text(
                                                     message.text!,
                                                     textDirection: _textDirectionOf(message.text!),
@@ -287,96 +281,13 @@ class _SmartChatScreenState extends State<SmartChatScreen> with WidgetsBindingOb
                                                     ),
                                                   ),
 
-                                                  // منتجات مشابهة داخل رد المساعد
-                                                  if (message.similarProducts != null &&
-                                                      message.similarProducts!.isNotEmpty)
+                                                  // مكونات رد المساعد مثل المنتجات
+                                                  if (message.ui.isNotEmpty)
                                                     Padding(
-                                                      padding: const EdgeInsets.only(top: 10),
+                                                      padding: EdgeInsets.only(top: message.isVoice ? 0 : 10),
                                                       child: SizedBox(
                                                         width: 904,
-                                                        child: MasonryGridView.count(
-                                                          scrollDirection: Axis.vertical,
-                                                          crossAxisCount: itemCount,
-                                                          mainAxisSpacing: 8,
-                                                          crossAxisSpacing: 8,
-                                                          shrinkWrap: true,
-                                                          physics: const NeverScrollableScrollPhysics(),
-                                                          itemCount: message.similarProducts!.length,
-                                                          itemBuilder: (context, pIndex) {
-                                                            final product = message.similarProducts![pIndex];
-                                                            final int productId = int.parse(product['p_id'].toString());
-                                                            final String imageName = product['p_image'].toString();
-                                                            final String productName = product['p_name']?.toString() ?? '';
-                                                            final String productNameEn = product['p_name_en']?.toString() ?? '';
-
-                                                            return InkWell(
-                                                              onTap: () {
-                                                                Navigator.push(
-                                                                  context,
-                                                                  MaterialPageRoute(
-                                                                    builder: (context) => ProductScreens(
-                                                                      productID: productId,
-                                                                      subCategoryID: null,
-                                                                      categoryID: null,
-                                                                    ),
-                                                                  ),
-                                                                );
-                                                              },
-                                                              child: Container(
-                                                                decoration: BoxDecoration(
-                                                                  color: Colors.white,
-                                                                  borderRadius: BorderRadius.circular(10),
-                                                                  border: Border.all(color: Colors.grey.shade300),
-                                                                ),
-                                                                child: Column(
-                                                                  crossAxisAlignment: (context.locale.languageCode == 'en')
-                                                                      ? CrossAxisAlignment.start
-                                                                      : CrossAxisAlignment.end,
-                                                                  children: [
-                                                                    ClipRRect(
-                                                                      borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                                                                      child: Image.network(
-                                                                        ApiEndpoints.productImageUrl(imageName),
-                                                                        fit: BoxFit.cover,
-                                                                        width: 220,
-                                                                        loadingBuilder: (context, child, loadingProgress) {
-                                                                          if (loadingProgress == null) return child;
-                                                                          return Container(
-                                                                            color: AppColors.background,
-                                                                            width: 220,
-                                                                            height: 250,
-                                                                            child: Center(child: ThreeDotsLoader()),
-                                                                          );
-                                                                        },
-                                                                        errorBuilder: (context, error, stackTrace) {
-                                                                          return Image.asset(
-                                                                            'assets/images/app icon/icon.png',
-                                                                            fit: BoxFit.contain,
-                                                                            width: 220,
-                                                                            height: 250,
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    ),
-                                                                    Padding(
-                                                                      padding: const EdgeInsets.all(6.0),
-                                                                      child: Text(
-                                                                        (context.locale.languageCode == 'en') ? productNameEn : productName,
-                                                                        maxLines: 1,
-                                                                        overflow: TextOverflow.ellipsis,
-                                                                        style: TextStyle(
-                                                                          fontSize: 13,
-                                                                          color: AppColors.textColor,
-                                                                          fontWeight: FontWeight.bold,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                            );
-                                                          },
-                                                        ),
+                                                        child: AssistantUiView(items: message.ui),
                                                       ),
                                                     ),
                                                 ],
