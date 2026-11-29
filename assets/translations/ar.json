@@ -723,5 +723,15 @@
   "tip_drag_image": "اسحب الصورة",
   "tip_try_on": "جرّبيها عليكِ",
   "tip_visual_search": "ابحث بالصورة عن منتجات مشابهة",
-  "offline_cached_data": "أنت غير متصل، تعرض آخر بيانات محفوظة"
+  "offline_cached_data": "أنت غير متصل، تعرض آخر بيانات محفوظة",
+  "assistant_show_all": "عرض الكل",
+  "assistant_products_title": "منتجات مقترحة",
+  "assistant_products_empty": "هذه المنتجات غير متوفرة حالياً",
+  "assistant_done": "تم",
+  "assistant_cancelled": "تم الإلغاء",
+  "assistant_open": "فتح",
+  "assistant_details": "التفاصيل",
+  "assistant_cart_empty": "سلتك فاضية حالياً",
+  "assistant_cart_items": "{} قطعة في السلة",
+  "assistant_open_cart": "فتح السلة"
 }

@@ -724,5 +724,15 @@
   "tip_drag_image": "Drag image",
   "tip_try_on": "Try it on",
   "tip_visual_search": "Find similar by photo",
-  "offline_cached_data": "You're offline, showing your last saved data"
+  "offline_cached_data": "You're offline, showing your last saved data",
+  "assistant_show_all": "Show all",
+  "assistant_products_title": "Suggested products",
+  "assistant_products_empty": "These products are not available right now",
+  "assistant_done": "Done",
+  "assistant_cancelled": "Cancelled",
+  "assistant_open": "Open",
+  "assistant_details": "Details",
+  "assistant_cart_empty": "Your cart is empty right now",
+  "assistant_cart_items": "{} items in cart",
+  "assistant_open_cart": "Open cart"
 }
