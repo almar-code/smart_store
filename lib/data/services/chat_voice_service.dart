@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide MultipartFile;
 import '../../core/constants/app_endpoints.dart';
+import '../models/assistant_reply.dart';
 import '../models/voice_recording.dart';
 
 // رد الوكيل على الرسالة الصوتية
@@ -15,6 +16,8 @@ class ChatVoiceReply {
   final Uint8List? audio;
   final String audioMime;
   final bool ignored;
+  final List<AssistantUi> ui;
+  final List<AssistantAction> auto;
 
   const ChatVoiceReply({
     this.transcript = '',
@@ -23,6 +26,8 @@ class ChatVoiceReply {
     this.audio,
     this.audioMime = 'audio/wav',
     this.ignored = false,
+    this.ui = const [],
+    this.auto = const [],
   });
 
   factory ChatVoiceReply.fromJson(Map data) {
@@ -33,9 +38,13 @@ class ChatVoiceReply {
       final clean = raw.contains(',') ? raw.split(',').last : raw;
       audio = base64Decode(clean);
     }
+    // نفس قارئ الرد النصي
+    final reply = AssistantReply.fromJson(data);
     return ChatVoiceReply(
       transcript: (data['transcript'] ?? '').toString(),
-      message: (data['message'] ?? data['output'] ?? '').toString(),
+      message: reply.message,
+      ui: reply.ui,
+      auto: reply.auto,
       products: data['similar_products'] is List ? data['similar_products'] : const [],
       audio: audio,
       audioMime: (data['audio_mime'] ?? 'audio/wav').toString(),

@@ -247,13 +247,25 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 
-  Widget _detailRow(String textSecondary, String text) => Padding(
+  Widget _detailRow(String label, String value) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(textSecondary, style: TextStyle(color: AppColors.textSecondary)),
-        Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
+        // العنوان بعرضه الطبيعي
+        Text(label, style: TextStyle(color: AppColors.textSecondary)),
+        const SizedBox(width: 12),
+        // القيمة تأخذ المساحة المتبقية وتلتف عند الحاجة
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            softWrap: true,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
       ],
     ),
   );

@@ -66,8 +66,9 @@ class MainWrapperScreen extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        BlocProvider(
-          create: (context) => NavigationCubit(),
+        // نفس كيوبت التنقل العام حتى تعمل اوامر المساعد من اي صفحة
+        BlocProvider.value(
+          value: context.read<NavigationCubit>(),
           child: BlocBuilder<NavigationCubit, int>(
             builder: (context, currentIndex) {
               return BlocBuilder<ThemeBloc, ThemeState>(
