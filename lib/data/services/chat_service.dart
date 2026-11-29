@@ -52,13 +52,11 @@ class ChatService {
       if (response.statusCode == 200) {
         final data = response.data;
 
+        // نمرر الرد كاملا ليقرأ منه ui و auto
         if (data is Map) {
-          final String msg = data['message'] ?? data['output'] ?? 'لم أتمكن من فهم الرد.';
-          final List<dynamic> products = data['similar_products'] ?? [];
-          return {
-            'message': msg,
-            'similar_products': products,
-          };
+          final map = Map<String, dynamic>.from(data);
+          map['message'] ??= map['output'] ?? 'لم أتمكن من فهم الرد.';
+          return map;
         }
         return {'message': data.toString(), 'similar_products': []};
       }

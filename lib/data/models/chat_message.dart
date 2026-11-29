@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'assistant_reply.dart';
+
 class ChatMessage {
   final String id;
   final String? text;
@@ -7,6 +9,7 @@ class ChatMessage {
   final bool isMe;
   final bool isImage;
   final List<dynamic>? similarProducts; // حقل جديد لمصفوفة المنتجات
+  final List<AssistantUi> ui; // مكونات رد المساعد
 
   // حقول الرسالة الصوتية
   final Uint8List? audioBytes;
@@ -22,6 +25,7 @@ class ChatMessage {
     required this.isMe,
     this.isImage = false,
     this.similarProducts,
+    this.ui = const [],
     this.audioBytes,
     this.audioMime,
     this.audioPath,

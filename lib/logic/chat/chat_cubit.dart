@@ -3,11 +3,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../data/models/assistant_reply.dart';
 import '../../data/models/chat_message.dart';
 import '../../data/models/voice_recording.dart';
 import '../../data/repos/chat_repo.dart';
 import '../../data/services/chat_voice_player.dart';
 import '../../data/services/chat_voice_service.dart';
+import 'assistant_action_runner.dart';
 import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
@@ -116,16 +118,16 @@ class ChatCubit extends Cubit<ChatState> {
         imageName: imageNameToSend,
       );
 
-      final String replyMessage = responseMap['message'] ?? '';
-      final List<dynamic> productsList = responseMap['similar_products'] ?? [];
+      final reply = AssistantReply.parse(responseMap);
 
       _messages.add(
         ChatMessage(
-          text: replyMessage,
+          text: reply.message,
           isMe: false,
-          similarProducts: productsList, // إرفاق المنتجات بالرسالة
+          ui: reply.ui, // مكونات الرد داخل المحادثة
         ),
       );
+      _runAuto(reply.auto);
     } catch (e) {
       _messages.add(ChatMessage(text: "عذراً، واجهت مشكلة في الاتصال بالخادم الرئيسي.", isMe: false));
     } finally {
@@ -177,16 +179,18 @@ class ChatCubit extends Cubit<ChatState> {
         final botVoice = ChatMessage(
           text: reply.message,
           isMe: false,
-          similarProducts: reply.products,
+          ui: reply.ui,
           audioBytes: reply.audio,
           audioMime: reply.audioMime,
         );
         _messages.add(botVoice);
         // تشغيل الرد تلقائيا
         ChatVoicePlayer.instance.toggle(botVoice);
+        _runAuto(reply.auto);
       } else {
         // لو فشل الصوت نعرض الرد نصا
-        _messages.add(ChatMessage(text: reply.message, isMe: false, similarProducts: reply.products));
+        _messages.add(ChatMessage(text: reply.message, isMe: false, ui: reply.ui));
+        _runAuto(reply.auto);
       }
     } catch (e) {
       debugPrint('voice send error: $e');
@@ -197,6 +201,20 @@ class ChatCubit extends Cubit<ChatState> {
       _emitUpdatedState();
       scrollToBottom();
     }
+  }
+
+  /// ارسال نص جاهز مثل الاقتراحات وزر send
+  Future<void> sendText(String text) {
+    messageController.text = text;
+    return sendMessage();
+  }
+
+  // تنفيذ اوامر auto بعد ظهور الرد
+  void _runAuto(List<AssistantAction> actions) {
+    if (actions.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AssistantActionRunner.runAuto(actions);
+    });
   }
 
   void scrollToBottom() {
