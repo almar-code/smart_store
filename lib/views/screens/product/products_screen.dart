@@ -51,6 +51,8 @@ class ProductScreens extends StatelessWidget {
             if (!fromCache) {
               cubit.fetchProducts(
                 subCatId: subCategoryID,
+                // القسم الرئيسي عند عدم وجود قسم فرعي
+                categoryId: subCategoryID == null ? categoryID : null,
                 productId: productID,
                 isRefresh: true,
               );
@@ -92,6 +94,7 @@ class ProductScreens extends StatelessWidget {
                     }
                     await blocContext.read<ProductCubit>().fetchProducts(
                         subCatId: subCategoryID,
+                        categoryId: subCategoryID == null ? categoryID : null,
                         productId: productID,
                         isRefresh: true
                     );

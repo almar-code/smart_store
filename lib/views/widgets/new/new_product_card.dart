@@ -18,7 +18,9 @@ import '../product/product_quick_menu.dart';
 // بطاقة منتج جديد
 class NewProductCard extends StatelessWidget {
   final ProductModel item;
-  const NewProductCard({super.key, required this.item});
+  // اخفاء شارة جديد عند استخدامها خارج واجهة الجديد
+  final bool showNewBadge;
+  const NewProductCard({super.key, required this.item, this.showNewBadge = true});
 
   @override
   Widget build(BuildContext context) {
@@ -74,12 +76,13 @@ class NewProductCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _Badge(
-                            text: tr('new_badge'),
-                            gradient: const LinearGradient(colors: [Color(0xFF03C383), Color(0xFF25F5FC)]),
-                          ),
+                          if (showNewBadge)
+                            _Badge(
+                              text: tr('new_badge'),
+                              gradient: const LinearGradient(colors: [Color(0xFF03C383), Color(0xFF25F5FC)]),
+                            ),
                           if (hasDiscount) ...[
-                            const SizedBox(height: 4),
+                            if (showNewBadge) const SizedBox(height: 4),
                             _Badge(text: '-$percent%', color: AppColors.redColor),
                           ],
                         ],
